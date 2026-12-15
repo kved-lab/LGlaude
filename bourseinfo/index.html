@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Bourse de fred</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#14181f;--muted:#667085;--line:#e4e7ec;--up:#0a8a4a;--down:#c62828;--accent:#1d4ed8}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1319;--card:#171d26;--text:#eef1f5;--muted:#9aa4b2;--line:#273041;--up:#3ddc84;--down:#ff6b6b;--accent:#7ea6ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Times New Roman",serif}
+main{max-width:960px;margin:0 auto;padding:28px 18px 40px}
+header{border-bottom:2px solid var(--text);padding-bottom:12px;margin-bottom:22px}
+h1{margin:0;font-size:clamp(1.8rem,5vw,2.6rem)}h1 span{color:var(--accent)}
+.sub{margin:6px 0 0;color:var(--muted);font-family:system-ui,sans-serif;font-size:.9rem}
+h2{font-family:system-ui,sans-serif;font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:26px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.name{font-family:system-ui,sans-serif;font-size:.85rem;color:var(--muted)}
+.val{font-size:1.6rem;font-weight:700;margin:4px 0;font-variant-numeric:tabular-nums}
+.chg{font-family:system-ui,sans-serif;font-weight:600;font-size:.95rem}
+.up{color:var(--up)}.down{color:var(--down)}
+.note{margin-top:28px;color:var(--muted);font-family:system-ui,sans-serif;font-size:.82rem}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>La Bourse de <span>fred</span></h1>
+<p class="sub" id="maj">Chargement…</p>
+</header>
+<h2>Indices actions</h2><div class="grid" id="indices"></div>
+<h2>Pétrole</h2><div class="grid" id="matieres"></div>
+<p class="note">Données indicatives (dernière clôture ou dernier cours disponible), sans valeur de conseil en investissement.</p>
+</main>
+<script>
+function fmt(n){return n.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function render(id,rows){
+  var el=document.getElementById(id);el.textContent="";
+  (rows||[]).forEach(function(r){
+    var up=r.change>=0,c=document.createElement("div");c.className="card";
+    var n=document.createElement("div");n.className="name";n.textContent=r.name;
+    var v=document.createElement("div");v.className="val";v.textContent=fmt(r.value);
+    var g=document.createElement("div");g.className="chg "+(up?"up":"down");
+    g.textContent=(up?"▲ +":"▼ ")+fmt(r.change).replace("-","−")+" %";
+    c.append(n,v,g);el.appendChild(c);
+  });
+}
+function load(){
+  fetch("data.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+    render("indices",d.indices);render("matieres",d.matieres);
+    document.getElementById("maj").textContent="Mis à jour le "+new Date(d.updated).toLocaleString("fr-FR");
+  }).catch(function(){document.getElementById("maj").textContent="Données indisponibles pour le moment."});
+}
+load();setInterval(load,300000);
+</script>
+</body>
+</html>
